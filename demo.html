@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StyleSpy CSS variables demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f4ef; color: #23352b; font: 400 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 720px; margin: auto; padding: clamp(20px, 6vw, 64px) 18px; }
+    h1 { font: 700 clamp(30px, 5vw, 46px)/1.1 Georgia, serif; margin: 0; }
+    p { margin: 12px 0; }
+    label { display: block; margin-top: 24px; font-weight: 600; }
+    input { display: block; max-width: 100%; margin-top: 6px; }
+    #status { min-height: 24px; font-size: 14px; }
+    #preview { background: #fff; border: 2px solid var(--colour-3, #407863); border-radius: 16px; padding: 22px; }
+    #preview h2 { font-family: var(--font-family-1, Georgia, serif); font-size: var(--font-size-1, 27px); font-weight: var(--font-weight-1, 700); margin: 0; overflow-wrap: anywhere; }
+    #preview p { font-family: var(--font-family-2, system-ui, sans-serif); font-size: var(--font-size-2, 16px); font-weight: var(--font-weight-2, 400); }
+    .palette { display: flex; gap: 8px; margin-top: 16px; }
+    .palette span { flex: 1; height: 56px; border-radius: 8px; border: 1px solid #23352b; }
+    .palette span:nth-child(1) { background: var(--colour-1, #407863); }
+    .palette span:nth-child(2) { background: var(--colour-2, #e4a34a); }
+    .palette span:nth-child(3) { background: var(--colour-3, #dadccf); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>StyleSpy CSS variables demo</h1>
+    <p>Scan this page to capture its palette and type. Download CSS from any scan or saved kit and open the file below to apply its variables to the preview.</p>
+    <label for="tokens">Open StyleSpy CSS</label>
+    <input type="file" id="tokens" accept=".css,text/css">
+    <p id="status" role="status">Showing the sample palette and typography.</p>
+    <section id="preview" aria-labelledby="preview-heading">
+      <h2 id="preview-heading">Design preview</h2>
+      <p>A sample heading, body paragraph and three palette swatches.</p>
+      <div class="palette" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+    <p hidden style="color: #123456; font-family: Fantasy">Hidden text for scan verification.</p>
+  </main>
+  <script>
+    const preview = document.querySelector('#preview');
+    const status = document.querySelector('#status');
+    const input = document.querySelector('#tokens');
+    input.addEventListener('change', async () => {
+      const [file] = input.files;
+      if (!file) return;
+      try {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(await file.text());
+        if (input.files[0] !== file) return;
+        const tokens = new Map();
+        for (const rule of sheet.cssRules) {
+          if (rule.selectorText !== ':root') continue;
+          for (const name of rule.style) {
+            if (/^--(?:colour-[1-3]|font-(?:family|size|weight)-[12])$/.test(name)) {
+              tokens.set(name, rule.style.getPropertyValue(name));
+            }
+          }
+        }
+        if (!tokens.size) throw new Error('No StyleSpy variables found');
+        preview.removeAttribute('style');
+        for (const [name, value] of tokens) preview.style.setProperty(name, value);
+        status.textContent = 'Applied ' + tokens.size + ' variables from ' + file.name + '.';
+      } catch {
+        if (input.files[0] === file) status.textContent = 'Choose a CSS file exported by StyleSpy.';
+      }
+    });
+  </script>
+</body>
+</html>

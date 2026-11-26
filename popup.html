@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StyleSpy</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <img src="icons/icon-48.png" width="36" height="36" alt="">
+    <div class="brand"><h1>StyleSpy</h1><p>Website Design Inspector</p></div>
+    <button type="button" id="theme" class="icon-button" aria-label="Dark mode" aria-pressed="false">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.4A9 9 0 0 1 10.6 3.1 9 9 0 1 0 20.9 13.4Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    </button>
+  </header>
+  <section class="workspace" aria-label="Current inspection">
+    <div class="source"><span id="source-label">CURRENT WEBSITE</span><strong id="source-name">Ready to inspect</strong><span id="source-detail">Scan this tab to capture its design.</span></div>
+    <button type="button" class="primary" id="scan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M8 12h8"/></svg>
+      <span>Scan Website</span>
+    </button>
+  </section>
+  <div id="scan-error" class="error" role="alert" hidden></div>
+  <nav role="tablist" aria-label="Inspector views">
+    <button type="button" role="tab" id="colours-tab" aria-controls="colours" aria-selected="true">Colours</button>
+    <button type="button" role="tab" id="typography-tab" aria-controls="typography" aria-selected="false" tabindex="-1">Typography</button>
+    <button type="button" role="tab" id="kits-tab" aria-controls="kits" aria-selected="false" tabindex="-1">Saved Kits</button>
+  </nav>
+  <main id="results">
+    <section role="tabpanel" id="colours" aria-labelledby="colours-tab" tabindex="0"></section>
+    <section role="tabpanel" id="typography" aria-labelledby="typography-tab" tabindex="0" hidden></section>
+    <section role="tabpanel" id="kits" aria-labelledby="kits-tab" tabindex="0" hidden></section>
+  </main>
+  <footer>
+    <button type="button" id="save" class="secondary" disabled>Save kit</button>
+    <button type="button" id="copy-css" class="secondary" disabled>Copy CSS</button>
+    <button type="button" id="download" class="secondary" disabled>Download CSS</button>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="kit-dialog" aria-labelledby="dialog-title">
+    <form id="kit-form">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-description" hidden></p>
+      <label id="name-field">Kit name<input id="kit-name" maxlength="80" autocomplete="off"></label>
+      <p id="dialog-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="cancel">Cancel</button>
+        <button type="submit" class="primary" id="confirm"></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
